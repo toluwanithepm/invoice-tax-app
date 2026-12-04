@@ -9,6 +9,8 @@ export interface OutgoingMessage {
   recipient: string;
   subject?: string;
   body: string;
+  /** Optional HTML version for email; `body` stays the plain-text fallback. */
+  html?: string;
   workspaceId?: string | null;
   /** Secrets (OTP codes) are delivered but never stored in the outbox. */
   sensitive?: boolean;
@@ -36,7 +38,7 @@ class ResendProvider implements Provider {
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${env().RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: env().EMAIL_FROM, to: [m.recipient], subject: m.subject ?? '', text: m.body }),
+      body: JSON.stringify({ from: env().EMAIL_FROM, to: [m.recipient], subject: m.subject ?? '', text: m.body, ...(m.html ? { html: m.html } : {}) }),
     });
     if (!res.ok) throw new Error(`Email provider returned ${res.status}`);
     return ((await res.json()) as { id?: string }).id ?? null;
@@ -84,6 +86,7 @@ export class NotificationsService {
         recipient: m.recipient,
         subject: m.subject ?? null,
         body: m.sensitive ? '[redacted]' : m.body,
+        html: m.sensitive ? null : (m.html ?? null),
       },
     });
     try {
@@ -115,6 +118,7 @@ export class NotificationsService {
           recipient: p.recipient,
           subject: p.subject ?? undefined,
           body: p.body,
+          html: p.html ?? undefined,
         });
         await this.prisma.outboxMessage.update({
           where: { id: p.id },

@@ -3,6 +3,7 @@ import { DOC_TYPE_LABELS, formatNaira, phoneSchema, type DocType } from '@einv/s
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../platform/audit.service';
 import { NotificationsService } from '../platform/notifications.service';
+import { invoiceEmailHtml, invoiceEmailText, type InvoiceEmailInput } from '../platform/email/invoice-email';
 import { badRequest, notFound } from '../common/errors';
 import { decrypt, randomToken, sha256 } from '../common/crypto';
 import { ctx, requireUserId, requireWorkspaceId } from '../common/request-context';
@@ -53,7 +54,36 @@ export class SharingService {
 
     let whatsappUrl: string | null = null;
     if (channel === 'email') {
-      await this.notify.send({ workspaceId, channel: 'email', recipient: to!, subject: `${DOC_TYPE_LABELS[inv.docType as DocType]} ${inv.number} from ${sellerName}`, body: message });
+      const dto = invoiceDto(inv);
+      const seller = inv.sellerSnapshot as unknown as SellerView;
+      const api = `${env().PUBLIC_APP_URL}/api/v1/public/invoices/${token}`;
+      const email: InvoiceEmailInput = {
+        sellerName,
+        sellerEmail: seller.email ?? null,
+        docLabel: DOC_TYPE_LABELS[inv.docType as DocType],
+        number: inv.number ?? '',
+        buyerName: (inv.buyerSnapshot as { name?: string } | null)?.name ?? inv.customer?.name ?? null,
+        issueDate: inv.issueDate,
+        dueDate: inv.dueDate,
+        irn: inv.irn,
+        lines: dto.lines.map((l) => ({ description: l.description, quantity: l.quantity, net: l.net })),
+        subtotal: dto.subtotal,
+        discountTotal: dto.discountTotal,
+        vatTotal: dto.vatTotal,
+        total: dto.total,
+        viewUrl: url,
+        pdfUrl: `${api}/pdf`,
+        logoUrl: ws.logo ? `${api}/logo` : null,
+        brandColor: ws.brandColor,
+      };
+      await this.notify.send({
+        workspaceId,
+        channel: 'email',
+        recipient: to!,
+        subject: `${DOC_TYPE_LABELS[inv.docType as DocType]} ${inv.number} from ${sellerName} · ${formatNaira(Number(inv.total))}`,
+        body: invoiceEmailText(email),
+        html: invoiceEmailHtml(email),
+      });
     }
     if (channel === 'whatsapp') {
       // Phase 1: click-to-chat link opened on the user's phone. WhatsApp Business API sending is Phase 4.

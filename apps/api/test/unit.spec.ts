@@ -4,6 +4,7 @@ import { mbsRules } from '../src/access-point/mock-access-point';
 import type { ClearanceRequest } from '../src/access-point/access-point';
 import { normaliseVat, parseSheet, suggestMapping } from '../src/imports/imports';
 import { base32Decode, base32Encode, totpAt, verifyTotp } from '../src/auth/totp';
+import { invoiceEmailHtml } from '../src/platform/email/invoice-email';
 
 const base = (): ClearanceRequest => ({
   idempotencyKey: 'k',
@@ -95,5 +96,36 @@ describe('TOTP (RFC 6238)', () => {
   it('round-trips base32', () => {
     const b = Buffer.from([0, 1, 2, 250, 255]);
     expect(base32Decode(base32Encode(b)).equals(b)).toBe(true);
+  });
+});
+
+describe('invoice email', () => {
+  const email = (over: Partial<Parameters<typeof invoiceEmailHtml>[0]> = {}) =>
+    invoiceEmailHtml({
+      sellerName: 'Seller & Sons <Ltd>',
+      docLabel: 'Invoice',
+      number: 'INV-1',
+      issueDate: new Date('2026-12-04'),
+      irn: 'IRN-1',
+      lines: [{ description: '<script>x</script>', quantity: 1, net: 100 }],
+      subtotal: 100,
+      vatTotal: 7.5,
+      discountTotal: 0,
+      total: 107.5,
+      viewUrl: 'https://example.com/i/t',
+      pdfUrl: 'https://example.com/p',
+      ...over,
+    });
+
+  it('escapes seller and line text', () => {
+    const html = email();
+    expect(html).not.toContain('<script>');
+    expect(html).toContain('&lt;script&gt;');
+    expect(html).toContain('Seller &amp; Sons &lt;Ltd&gt;');
+  });
+
+  it('ignores a brand colour that is not a plain hex value', () => {
+    expect(email({ brandColor: 'red;background:url(x)' })).not.toContain('url(x)');
+    expect(email({ brandColor: '#f5c518' })).toContain('#f5c518');
   });
 });
