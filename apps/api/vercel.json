@@ -3,5 +3,6 @@
   "framework": "nestjs",
   "installCommand": "cd ../.. && pnpm install --frozen-lockfile",
   "buildCommand": "cd ../.. && pnpm --filter @einv/shared build && pnpm --filter @einv/api build",
-  "crons": [{ "path": "/internal/jobs/run", "schedule": "* * * * *" }]
+  "regions": ["cdg1"],
+  "crons": [{ "path": "/internal/jobs/run", "schedule": "0 5 * * *" }]
 }

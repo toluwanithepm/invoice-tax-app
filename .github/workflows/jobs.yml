@@ -1,0 +1,26 @@
+# Runs the API's background jobs (NRS retries, renewals, payment checks) every 5 minutes.
+# Vercel's Hobby plan only allows a daily cron, so GitHub's scheduler fills the gap.
+# Needs repository variable API_URL and secret CRON_SECRET (the same value as on the API project).
+name: Background jobs
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: background-jobs
+  cancel-in-progress: false
+jobs:
+  drain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: ${{ vars.API_URL != '' }}
+    steps:
+      - name: Run due jobs
+        env:
+          API_URL: ${{ vars.API_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          curl --fail-with-body --silent --show-error --max-time 120 \
+            -X POST -H "Authorization: Bearer ${CRON_SECRET}" \
+            "${API_URL%/}/internal/jobs/run"
