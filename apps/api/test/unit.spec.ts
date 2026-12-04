@@ -7,6 +7,7 @@ import { base32Decode, base32Encode, totpAt, verifyTotp } from '../src/auth/totp
 import { invoiceEmailHtml } from '../src/platform/email/invoice-email';
 import { receiptEmailHtml, receiptEmailText, type ReceiptEmailInput } from '../src/platform/email/receipt-email';
 import { otpEmailHtml, otpEmailText } from '../src/platform/email/otp-email';
+import { PdfService } from '../src/documents/pdf.service';
 
 const base = (): ClearanceRequest => ({
   idempotencyKey: 'k',
@@ -190,5 +191,16 @@ describe('sign-in code email', () => {
     const preheader = /<div style="display:none[^>]*>([^<]*)<\/div>/.exec(html)![1]!;
     expect(preheader).not.toContain('987');
     expect(otpEmailText({ code: '987654', expiresInMinutes: 5 })).toMatch(/code is 987654\./);
+  });
+});
+
+describe('invoice PDF bank details', () => {
+  const bankNumber = (enc: string | null) => (new PdfService() as unknown as { bankNumber(e: string | null): string | null }).bankNumber(enc);
+  it('decrypts a stored bank number', () => {
+    expect(bankNumber(encrypt('0123456789'))).toBe('0123456789');
+  });
+  it('leaves the number off instead of failing when it cannot be decrypted', () => {
+    expect(bankNumber('v1.AAAA.BBBB.CCCC')).toBeNull();
+    expect(bankNumber(null)).toBeNull();
   });
 });

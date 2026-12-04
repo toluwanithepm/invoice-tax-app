@@ -14,7 +14,12 @@ export class ProblemFilter implements ExceptionFilter {
     const res = http.getResponse<Response>();
     const req = http.getRequest<Request>();
     const p = this.toProblem(exception);
-    if (p.status >= 500) this.log.error({ err: exception, path: req.path }, 'Unhandled error');
+    if (p.status >= 500) {
+      this.log.error({ err: exception, path: req.path }, 'Unhandled error');
+      // pino-http logs `res.err` on its "request errored" line in place of a generic "failed with status code 500",
+      // so the real cause is on the one line that always reaches the logs.
+      res.err = exception instanceof Error ? exception : new Error(String(exception));
+    }
     res
       .status(p.status)
       .type('application/problem+json')

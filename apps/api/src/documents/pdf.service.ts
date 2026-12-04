@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import PDFDocument from 'pdfkit';
 import * as QRCode from 'qrcode';
 import { DOC_TYPE_LABELS, VAT_LABELS, type DocType, type VatTreatment } from '@einv/shared';
@@ -26,6 +26,19 @@ const money = (n: number) => 'NGN ' + n.toLocaleString('en-NG', { minimumFractio
 /** E3-4: printable invoice with IRN and QR stamp once cleared; drafts are watermarked. */
 @Injectable()
 export class PdfService {
+  private readonly log = new Logger('Pdf');
+
+  /** A bank number that cannot be decrypted (e.g. a key mismatch) leaves the "Pay to" line off instead of failing the whole PDF. */
+  private bankNumber(enc: string | null | undefined): string | null {
+    if (!enc) return null;
+    try {
+      return decrypt(enc);
+    } catch (err) {
+      this.log.warn({ err }, 'Bank account number could not be decrypted; leaving it off the PDF');
+      return null;
+    }
+  }
+
   async render(inv: InvoiceView, seller: SellerView, logo: { data: Buffer } | null): Promise<Buffer> {
     const doc = new PDFDocument({ size: 'A4', margin: 48, info: { Title: `${DOC_TYPE_LABELS[inv.docType as DocType]} ${inv.number ?? 'draft'}` } });
     const chunks: Buffer[] = [];
@@ -111,7 +124,7 @@ export class PdfService {
     tot('Total', money(inv.total), true);
 
     // Payment, terms, notes
-    const bank = seller.bankAccountEnc ? decrypt(seller.bankAccountEnc) : null;
+    const bank = this.bankNumber(seller.bankAccountEnc);
     let infoY = y + 10;
     doc.font('Helvetica').fontSize(9).fillColor('#111');
     if (seller.bankName || bank) {
