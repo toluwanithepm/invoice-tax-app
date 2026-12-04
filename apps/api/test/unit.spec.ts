@@ -6,6 +6,7 @@ import { normaliseVat, parseSheet, suggestMapping } from '../src/imports/imports
 import { base32Decode, base32Encode, totpAt, verifyTotp } from '../src/auth/totp';
 import { invoiceEmailHtml } from '../src/platform/email/invoice-email';
 import { receiptEmailHtml, receiptEmailText, type ReceiptEmailInput } from '../src/platform/email/receipt-email';
+import { otpEmailHtml, otpEmailText } from '../src/platform/email/otp-email';
 
 const base = (): ClearanceRequest => ({
   idempotencyKey: 'k',
@@ -172,5 +173,22 @@ describe('receipt email', () => {
     expect(text).not.toContain('Payment method');
     expect(text).not.toMatch(/\n\n\n/);
     expect(text).not.toContain('false');
+  });
+});
+
+describe('sign-in code email', () => {
+  it('shows the code split for reading and greets by first name, escaped', () => {
+    const html = otpEmailHtml({ code: '123456', expiresInMinutes: 5, name: '<b>Ada</b> Obi' });
+    expect(html).toContain('123&nbsp;456');
+    expect(html).toContain('Hello &lt;b&gt;Ada&lt;/b&gt;');
+    expect(html).not.toContain('<b>Ada');
+    expect(html).toContain('5 minutes');
+  });
+
+  it('keeps the code out of the preview text and readable in plain text', () => {
+    const html = otpEmailHtml({ code: '987654', expiresInMinutes: 5 });
+    const preheader = /<div style="display:none[^>]*>([^<]*)<\/div>/.exec(html)![1]!;
+    expect(preheader).not.toContain('987');
+    expect(otpEmailText({ code: '987654', expiresInMinutes: 5 })).toMatch(/code is 987654\./);
   });
 });

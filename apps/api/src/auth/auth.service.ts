@@ -6,6 +6,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { RateLimitService } from '../platform/rate-limit';
 import { NotificationsService } from '../platform/notifications.service';
 import { AuditService } from '../platform/audit.service';
+import { otpEmailHtml, otpEmailSubject, otpEmailText } from '../platform/email/otp-email';
 import { badRequest, notFound } from '../common/errors';
 import { decrypt, encrypt, hmac, randomDigits, randomToken, safeEqual, sha256, uuidv7 } from '../common/crypto';
 import { ctx, setCtx } from '../common/request-context';
@@ -58,13 +59,18 @@ export class AuthService {
         ip: ctx().ip ?? null,
       },
     });
-    await this.notify.send({
-      channel: input.channel,
-      recipient: identifier,
-      subject: `Your ${ISSUER} sign-in code`,
-      body: `Your ${ISSUER} code is ${code}. It expires in 5 minutes. Never share it with anyone.`,
-      sensitive: true,
-    });
+    const minutes = OTP_TTL_MS / 60_000;
+    const email = { code, expiresInMinutes: minutes, name: input.name ?? null };
+    await this.notify.send(
+      input.channel === 'email'
+        ? { channel: 'email', recipient: identifier, subject: otpEmailSubject(), body: otpEmailText(email), html: otpEmailHtml(email), sensitive: true }
+        : {
+            channel: input.channel,
+            recipient: identifier,
+            body: `Your ${ISSUER} code is ${code}. It expires in ${minutes} minutes. Never share it with anyone.`,
+            sensitive: true,
+          },
+    );
     return {
       challengeId: id,
       expiresAt: expiresAt.toISOString(),
