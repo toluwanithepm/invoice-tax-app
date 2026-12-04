@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import PDFDocument from 'pdfkit';
+import './pdf-fonts';
 import * as QRCode from 'qrcode';
 import { DOC_TYPE_LABELS, VAT_LABELS, type DocType, type VatTreatment } from '@einv/shared';
 import { decrypt } from '../common/crypto';

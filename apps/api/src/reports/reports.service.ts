@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import ExcelJS from 'exceljs';
 import PDFDocument from 'pdfkit';
+import '../documents/pdf-fonts';
 import {
   addDays,
   DOC_TYPE_LABELS,

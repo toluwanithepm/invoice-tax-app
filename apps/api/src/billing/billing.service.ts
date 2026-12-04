@@ -2,6 +2,7 @@ import { Inject, Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 import type { Payment, Workspace } from '@prisma/client';
 import { randomBytes } from 'node:crypto';
 import PDFDocument from 'pdfkit';
+import '../documents/pdf-fonts';
 import {
   GRACE_DAYS,
   MIN_CHARGE_KOBO,
