@@ -177,12 +177,23 @@ export class PdfService {
       doc.switchToPage(i);
       const bottom = doc.page.margins.bottom;
       doc.page.margins.bottom = 0; // writing inside the bottom margin would otherwise start a new page
+      // Each piece is measured and placed at its own x: pdfkit's `continued` text with align:'center'
+      // centres every piece separately, so they were drawn on top of each other.
+      const parts: { text: string; color: string; link?: string }[] = [
+        { text: 'Powered by ', color: '#9ca3af' },
+        { text: 'E-Invoice', color: '#6b7280', link: env().PUBLIC_APP_URL },
+        ...(count > 1 ? [{ text: `   ·   Page ${i - start + 1} of ${count}`, color: '#9ca3af' }] : []),
+      ];
+      doc.font('Helvetica').fontSize(8).opacity(1);
+      const total = parts.reduce((w, part) => w + doc.widthOfString(part.text), 0);
+      let x = (doc.page.width - total) / 2;
       const y = doc.page.height - 32;
-      const width = doc.page.width - 96;
-      doc.font('Helvetica').fontSize(8).fillColor('#9ca3af').opacity(1);
-      doc.text('Powered by ', 48, y, { width, align: 'center', continued: true, lineBreak: false });
-      doc.fillColor('#6b7280').text('E-Invoice', { link: env().PUBLIC_APP_URL, underline: false, continued: count > 1, lineBreak: false });
-      if (count > 1) doc.fillColor('#9ca3af').text(`  ·  Page ${i - start + 1} of ${count}`, { lineBreak: false });
+      for (const part of parts) {
+        const w = doc.widthOfString(part.text);
+        doc.fillColor(part.color).text(part.text, x, y, { lineBreak: false, width: w + 1 });
+        if (part.link) doc.link(x, y - 1, w, 10, part.link);
+        x += w;
+      }
       doc.page.margins.bottom = bottom;
     }
   }
