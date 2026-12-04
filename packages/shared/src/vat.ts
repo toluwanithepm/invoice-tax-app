@@ -79,8 +79,10 @@ export function computeTotals(lines: LineInput[]): Totals {
   };
 }
 
+// Numbers use en-GB (1,234.56) everywhere. Newer ICU data in Node 24 and current browsers writes en-NG
+// decimals with a comma (536,425,00), which reads as the wrong amount. Dates can stay en-NG.
 export const formatNaira = (n: number | string) =>
-  '₦' + Number(n).toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  '₦' + Number(n).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 /**
  * Split a VAT-inclusive (gross) amount, as point-of-sale systems record retail sales (E5).

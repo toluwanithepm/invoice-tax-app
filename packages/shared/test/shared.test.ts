@@ -5,6 +5,8 @@ import {
   computeTotals,
   customerSchema,
   explainNrsError,
+  formatKobo,
+  formatNaira,
   nextRetryDelayMs,
   phoneSchema,
   taxBand,
@@ -103,5 +105,14 @@ describe('B2C and compliance calendar', () => {
     expect(lagosToday(new Date('2026-11-10T23:30:00Z'))).toBe('2026-11-11');
     expect(vatReturnDueDate('2026-12')).toBe('2027-01-21');
     expect(monthBounds('2028-02')).toEqual({ start: '2028-02-01', end: '2028-02-29' });
+  });
+});
+
+describe('naira formatting', () => {
+  it('always uses a full stop for decimals and commas for thousands', () => {
+    expect(formatNaira(536425)).toBe('₦536,425.00');
+    expect(formatNaira('1234.5')).toBe('₦1,234.50');
+    expect(formatKobo(4_000_000)).toBe('₦40,000');
+    expect(formatKobo(123_456)).toBe('₦1,234.56');
   });
 });

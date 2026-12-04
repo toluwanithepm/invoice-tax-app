@@ -83,7 +83,7 @@ export function priceKobo(plan: PlanId, interval: BillingInterval): number {
 }
 
 export const formatKobo = (kobo: number) =>
-  `₦${(kobo / 100).toLocaleString('en-NG', { minimumFractionDigits: kobo % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
+  `₦${(kobo / 100).toLocaleString('en-GB', { minimumFractionDigits: kobo % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
 
 /** Adds whole calendar months, clamping to the last day (31 Jan + 1 month = 28/29 Feb). */
 export function addMonths(d: Date, months: number): Date {

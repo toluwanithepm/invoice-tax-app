@@ -936,7 +936,7 @@ export class BillingService implements OnModuleInit {
 /** A4 receipt. Built-in PDF fonts have no ₦ glyph, so amounts use the ISO code. */
 function renderReceipt(ws: Workspace, p: Payment): Promise<Buffer> {
   const ngn = (kobo: number) =>
-    'NGN ' + (kobo / 100).toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    'NGN ' + (kobo / 100).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const doc = new PDFDocument({ size: 'A4', margin: 56, info: { Title: `Receipt ${p.receiptNumber}` } });
   const chunks: Buffer[] = [];
   doc.on('data', (c: Buffer) => chunks.push(c));

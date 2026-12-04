@@ -22,7 +22,7 @@ export interface SellerView {
 }
 
 // Built-in PDF fonts have no ₦ glyph, so amounts use the ISO code.
-const money = (n: number) => 'NGN ' + n.toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money = (n: number) => 'NGN ' + n.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 /** E3-4: printable invoice with IRN and QR stamp once cleared; drafts are watermarked. */
 @Injectable()

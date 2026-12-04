@@ -88,7 +88,7 @@ export class ClearanceService implements OnModuleInit {
   private assertNotSelfApproval(ws: Workspace, inv: InvoiceWithRelations) {
     if (this.overThreshold(ws, inv) && inv.submittedBy && inv.submittedBy === requireUserId()) {
       throw forbidden(
-        `Invoices of ₦${num(ws.approvalThreshold).toLocaleString('en-NG')} or more need a second person to approve them. Ask another owner or approver.`,
+        `Invoices of ₦${num(ws.approvalThreshold).toLocaleString('en-GB')} or more need a second person to approve them. Ask another owner or approver.`,
         'SECOND_APPROVER_REQUIRED',
       );
     }
@@ -412,9 +412,9 @@ export class ClearanceService implements OnModuleInit {
     });
     const users = await this.prisma.user.findMany({ where: { id: { in: approvers.map((a) => a.userId) } } });
     const why = this.overThreshold(ws, inv)
-      ? ` It is above your ₦${num(ws.approvalThreshold).toLocaleString('en-NG')} approval limit.`
+      ? ` It is above your ₦${num(ws.approvalThreshold).toLocaleString('en-GB')} approval limit.`
       : '';
-    const body = `${ctx().userName ?? 'A colleague'} sent an invoice for ₦${num(inv.total).toLocaleString('en-NG')} to ${inv.customer?.name ?? 'a customer'} for approval.${why} Review and approve it here: ${env().PUBLIC_APP_URL}/w/${ws.id}/invoices/${inv.id}`;
+    const body = `${ctx().userName ?? 'A colleague'} sent an invoice for ₦${num(inv.total).toLocaleString('en-GB')} to ${inv.customer?.name ?? 'a customer'} for approval.${why} Review and approve it here: ${env().PUBLIC_APP_URL}/w/${ws.id}/invoices/${inv.id}`;
     // E9-3: approvers hear by email and WhatsApp.
     for (const u of users) {
       if (u.email)

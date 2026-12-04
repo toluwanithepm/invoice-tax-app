@@ -178,7 +178,7 @@ export class InvoicesService {
   private async assertCreditWithinRemaining(originalId: string, total: number, excludeId?: string) {
     const remaining = await this.remainingCreditable(originalId, excludeId);
     if (total > remaining + 0.001) {
-      throw badRequest(`This credit note is larger than what is left on the original invoice (₦${remaining.toLocaleString('en-NG')}).`, [
+      throw badRequest(`This credit note is larger than what is left on the original invoice (₦${remaining.toLocaleString('en-GB')}).`, [
         { field: 'lines', message: 'Reduce the amounts on this credit note.', code: 'NRS-E110' },
       ], 'CREDIT_EXCEEDS_REMAINING');
     }

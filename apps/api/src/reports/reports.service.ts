@@ -292,7 +292,7 @@ export class ReportsService {
     const chunks: Buffer[] = [];
     doc.on('data', (c: Buffer) => chunks.push(c));
     const done = new Promise<Buffer>((res) => doc.on('end', () => res(Buffer.concat(chunks))));
-    const m = (n: number | null) => (n === null ? '—' : 'NGN ' + n.toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+    const m = (n: number | null) => (n === null ? '—' : 'NGN ' + n.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
     const L = 48;
     const R = doc.page.width - 48;
     const row = (label: string, value: string, bold = false) => {
