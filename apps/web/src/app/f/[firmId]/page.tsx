@@ -309,7 +309,7 @@ function AddClientDialog({ firmId, onClose, onDone }: { firmId: string; onClose:
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field id="c-tin" label="Tax ID (TIN)" error={errors.tin}>
-            <Input value={v.tin} onChange={set('tin')} placeholder="12345678-0001" />
+            <Input value={v.tin} onChange={set('tin')} placeholder="13-digit Tax ID or 12345678-0001" />
           </Field>
           <Field id="c-turnover" label="Annual turnover (₦)" error={errors.turnover}>
             <Input value={v.turnover} onChange={set('turnover')} inputMode="numeric" />

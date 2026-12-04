@@ -41,6 +41,10 @@ export const FAQ: { q: string; a: string }[] = [
     a: 'No. It works in your browser on a phone or computer. Connecting to NRS is three automatic steps that take about a minute.',
   },
   {
+    q: 'Should I use my 13-digit Tax ID or my old TIN?',
+    a: 'Either works. Since January 2026 NRS issues a 13-digit Tax ID to every business; if you don’t know yours, look it up with your NIN or CAC number on the NRS Tax ID portal. Older TINs such as 12345678-0001 are still accepted, for your business and for your customers.',
+  },
+  {
     q: 'How much does it cost?',
     a: 'Every business starts with a free 14-day trial that includes up to 20 approved invoices, no card needed. Then Starter is ₦5,000 a month (50 invoices), Business ₦15,000 (500 invoices and approval for large invoices) and Pro ₦40,000 (unlimited). Pay yearly and get two months free. Pay by card, bank transfer or USSD.',
   },

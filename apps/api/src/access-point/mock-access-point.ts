@@ -138,17 +138,20 @@ const MOCK_REGISTRY: Record<string, { legalName: string; address: string }> = {
   '23456789-0001': { legalName: 'Lekki Retail Buyers Ltd', address: '1 Alfred Rewane Road, Ikoyi, Lagos' },
   '34567890-0001': { legalName: 'Federal Ministry of Works', address: 'Mabushi, Abuja' },
   '45678901-0001': { legalName: 'Kano Agro Supplies Ltd', address: '22 Murtala Mohammed Way, Kano' },
+  // 13-digit Tax IDs (issued by NRS/JRB since 1 January 2026)
+  '1234567890123': { legalName: 'Ibadan Fresh Foods Ltd', address: '7 Ring Road, Ibadan, Oyo' },
+  '2345678901234': { legalName: 'Port Harcourt Marine Services Ltd', address: '3 Trans-Amadi Road, Port Harcourt' },
 };
 
 /**
  * Mock NRS Tax ID registry (E1-2, E2-1). Seeded TINs return a registered name (to demo the
  * mismatch warning); any other well-formed TIN is treated as registered with no name on file.
- * TINs starting 00000000 are treated as not registered.
+ * Tax IDs starting 0000000 (13-digit) or 00000000 (older TINs) are treated as not registered.
  */
 @Injectable()
 export class MockTaxIdRegistry implements TaxIdRegistry {
   async lookup(tin: string): Promise<TaxIdRecord> {
-    if (!isValidTin(tin) || tin.startsWith('00000000')) return { tin, found: false };
+    if (!isValidTin(tin) || tin.startsWith('0000000')) return { tin, found: false };
     const rec = MOCK_REGISTRY[tin];
     return rec ? { tin, found: true, ...rec } : { tin, found: true };
   }

@@ -180,7 +180,7 @@ function BusinessStep({ workspace, onCreated, onNext }: { workspace: Workspace |
               </Button>
             }
           >
-            Check the number on your TIN certificate. You'll need a verified Tax ID to connect to NRS.
+            Check the number against the NRS Tax ID portal, where you can look it up with your NIN or CAC number. You'll need a verified Tax ID to connect to NRS.
           </Alert>
         )}
         {workspace.taxBand && (
@@ -208,8 +208,8 @@ function BusinessStep({ workspace, onCreated, onNext }: { workspace: Workspace |
         <Field id="legalName" label="Registered business name" error={errors.legalName}>
           <Input value={legalName} onChange={(e) => setLegalName(e.target.value)} autoComplete="organization" autoFocus />
         </Field>
-        <Field id="tin" label="Tax ID (TIN)" help={<InfoTip term="tin" />} hint="As shown on your TIN certificate, e.g. 12345678-0001" error={errors.tin}>
-          <Input value={tin} onChange={(e) => setTin(e.target.value)} inputMode="numeric" placeholder="12345678-0001" />
+        <Field id="tin" label="Tax ID (TIN)" help={<InfoTip term="tin" />} hint="Your 13-digit Tax ID, or an older TIN such as 12345678-0001" error={errors.tin}>
+          <Input value={tin} onChange={(e) => setTin(e.target.value)} inputMode="numeric" placeholder="1234567890123" />
         </Field>
         <Field
           id="turnover"

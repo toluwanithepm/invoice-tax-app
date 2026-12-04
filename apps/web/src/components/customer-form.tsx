@@ -70,7 +70,7 @@ export function CustomerForm({ ws, customer, onSaved, onCancel }: { ws: string; 
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field id="c-tin" label="Tax ID (TIN)" help={<InfoTip term="tin" />} error={errors.tin} hint="We check it with NRS as you type">
-          <Input value={v.tin} onChange={set('tin')} onBlur={checkTin} placeholder="12345678-0001" inputMode="numeric" />
+          <Input value={v.tin} onChange={set('tin')} onBlur={checkTin} placeholder="13-digit Tax ID or 12345678-0001" inputMode="numeric" />
         </Field>
         <Field id="c-kind" label="Customer type" help={<InfoTip title="Business or government?">Choose B2B for companies and B2G for ministries or agencies. Both need the customer's Tax ID. For sales to ordinary consumers, use Retail sales instead.</InfoTip>} error={errors.kind}>
           <Select value={v.kind} onChange={set('kind')}>

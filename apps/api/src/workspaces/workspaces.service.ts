@@ -179,7 +179,7 @@ export class WorkspacesService {
         ? record.legalName && !sameName(record.legalName, w.legalName)
           ? `NRS has this Tax ID registered to "${record.legalName}". Use that name so your invoices aren't rejected.`
           : 'Tax ID verified with NRS.'
-        : "We couldn't find this Tax ID with NRS. Check the number on your TIN certificate.",
+        : "We couldn't find this Tax ID with NRS. Check it on the NRS Tax ID portal, where you can look it up with your NIN or CAC number.",
     };
   }
 

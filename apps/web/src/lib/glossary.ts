@@ -31,8 +31,8 @@ export const GLOSSARY = {
     short: 'A code printed on every cleared invoice. Anyone can scan it to confirm NRS approved the invoice.',
   },
   tin: {
-    term: 'TIN',
-    short: 'Tax Identification Number — e.g. 12345678-0001. Every business has one; it is on your TIN certificate.',
+    term: 'Tax ID (TIN)',
+    short: 'Your tax number. Since January 2026 NRS issues a 13-digit Tax ID (find yours with your NIN or CAC number on the NRS Tax ID portal). Older TINs such as 12345678-0001 still work.',
   },
   vatStandard: {
     term: 'Standard VAT (7.5%)',
