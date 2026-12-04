@@ -29,6 +29,7 @@ import { env, isProd } from '../config/env';
 import { JobsService } from '../jobs/jobs.service';
 import { AuditService } from '../platform/audit.service';
 import { NotificationsService } from '../platform/notifications.service';
+import { receiptEmailHtml, receiptEmailSubject, receiptEmailText, type ReceiptEmailInput } from '../platform/email/receipt-email';
 import { PrismaService } from '../prisma/prisma.service';
 import { PAYMENT_PROVIDER, type PaymentProvider, type PaymentResult } from './payment-provider';
 
@@ -872,18 +873,29 @@ export class BillingService implements OnModuleInit {
   private async sendReceipt(ws: Workspace, p: Payment) {
     const to = ws.billingEmail ?? (await this.payerEmail(ws).catch(() => null));
     if (!to) return;
+    const receipt: ReceiptEmailInput = {
+      legalName: ws.legalName,
+      tin: ws.tin,
+      planName: PLANS[p.plan as PlanId]?.name ?? p.plan,
+      interval: p.interval,
+      amount: p.amount,
+      listPrice: p.listPrice,
+      credit: p.credit,
+      periodStart: p.periodStart!,
+      periodEnd: p.periodEnd!,
+      paidAt: p.paidAt ?? new Date(),
+      receiptNumber: p.receiptNumber!,
+      reference: p.reference,
+      channel: p.channel,
+      billingUrl: `${env().PUBLIC_APP_URL}/w/${ws.id}/billing`,
+    };
     await this.notifications.send({
       channel: 'email',
       recipient: to,
       workspaceId: ws.id,
-      subject: `Receipt ${p.receiptNumber} — E-Invoice ${PLANS[p.plan as PlanId]?.name ?? p.plan}`,
-      body: [
-        `Thank you. We received ${formatKobo(p.amount)} for ${ws.legalName}.`,
-        `Plan: ${PLANS[p.plan as PlanId]?.name ?? p.plan} (${p.interval})`,
-        `Covers: ${fmtDate(p.periodStart!)} to ${fmtDate(p.periodEnd!)}`,
-        `Receipt number: ${p.receiptNumber}`,
-        `Download the PDF receipt: ${env().PUBLIC_APP_URL}/w/${ws.id}/billing`,
-      ].join('\n'),
+      subject: receiptEmailSubject(receipt),
+      body: receiptEmailText(receipt),
+      html: receiptEmailHtml(receipt),
     });
   }
 

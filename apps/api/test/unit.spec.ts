@@ -5,6 +5,7 @@ import type { ClearanceRequest } from '../src/access-point/access-point';
 import { normaliseVat, parseSheet, suggestMapping } from '../src/imports/imports';
 import { base32Decode, base32Encode, totpAt, verifyTotp } from '../src/auth/totp';
 import { invoiceEmailHtml } from '../src/platform/email/invoice-email';
+import { receiptEmailHtml, receiptEmailText, type ReceiptEmailInput } from '../src/platform/email/receipt-email';
 
 const base = (): ClearanceRequest => ({
   idempotencyKey: 'k',
@@ -127,5 +128,49 @@ describe('invoice email', () => {
   it('ignores a brand colour that is not a plain hex value', () => {
     expect(email({ brandColor: 'red;background:url(x)' })).not.toContain('url(x)');
     expect(email({ brandColor: '#f5c518' })).toContain('#f5c518');
+  });
+});
+
+describe('receipt email', () => {
+  const input = (over: Partial<ReceiptEmailInput> = {}): ReceiptEmailInput => ({
+    legalName: 'Amaka <Distribution> & Co',
+    tin: '12345678-0001',
+    planName: 'Pro',
+    interval: 'monthly',
+    amount: 4_000_000,
+    listPrice: 4_000_000,
+    credit: 0,
+    periodStart: new Date('2026-12-04T10:00:00Z'),
+    periodEnd: new Date('2027-01-04T10:00:00Z'),
+    paidAt: new Date('2026-12-04T10:00:00Z'),
+    receiptNumber: 'RCT-202612-4DF53CA3',
+    reference: 'einv-abc',
+    channel: 'card',
+    billingUrl: 'https://example.com/w/1/billing',
+    ...over,
+  });
+
+  it('escapes the business name and shows the amount, period and receipt number', () => {
+    const html = receiptEmailHtml(input());
+    expect(html).not.toContain('<Distribution>');
+    expect(html).toContain('Amaka &lt;Distribution&gt; &amp; Co');
+    expect(html).toContain('RCT-202612-4DF53CA3');
+    expect(html).toContain('4 Dec 2026');
+    expect(html).toContain('4 Jan 2027');
+    expect(html).toContain('https://example.com/w/1/billing');
+  });
+
+  it('lists the proration credit only when there is one', () => {
+    expect(receiptEmailHtml(input())).not.toContain('Credit for unused days');
+    const html = receiptEmailHtml(input({ credit: 500_000, amount: 3_500_000 }));
+    expect(html).toContain('Credit for unused days');
+    expect(receiptEmailText(input({ credit: 500_000, amount: 3_500_000 }))).toContain('Credit for unused days');
+  });
+
+  it('writes plain text with no empty placeholders', () => {
+    const text = receiptEmailText(input({ channel: null }));
+    expect(text).not.toContain('Payment method');
+    expect(text).not.toMatch(/\n\n\n/);
+    expect(text).not.toContain('false');
   });
 });
