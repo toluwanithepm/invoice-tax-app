@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Checkbox, Field, Input } from '@/components/ui/form';
 import { Alert } from '@/components/ui/layout';
@@ -19,6 +19,9 @@ export function OtpFlow({ mode }: { mode: 'login' | 'signup' }) {
   const params = useSearchParams();
   const qc = useQueryClient();
   const [channel, setChannel] = useState<Channel>('email');
+  // Phone sign-in is offered only where an SMS provider is connected.
+  const methods = useQuery({ queryKey: ['auth-methods'], queryFn: () => api.peek<{ phone: boolean }>('/v1/auth/methods'), staleTime: 300_000 });
+  const phoneAvailable = methods.data?.phone ?? false;
   const [identifier, setIdentifier] = useState(params.get('id') ?? '');
   const [name, setName] = useState('');
   const [consent, setConsent] = useState(false);
@@ -128,6 +131,7 @@ export function OtpFlow({ mode }: { mode: 'login' | 'signup' }) {
 
   return (
     <form onSubmit={requestCode} className="space-y-4" noValidate>
+      {phoneAvailable && (
       <div role="tablist" aria-label="Sign in with" className="grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1 text-sm">
         {(['email', 'sms'] as const).map((c) => (
           <button
@@ -146,6 +150,7 @@ export function OtpFlow({ mode }: { mode: 'login' | 'signup' }) {
           </button>
         ))}
       </div>
+      )}
       {mode === 'signup' && (
         <Field id="name" label="Your name">
           <Input autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} required />

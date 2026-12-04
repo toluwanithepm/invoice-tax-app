@@ -5,6 +5,7 @@ import { otpRequestSchema, otpVerifySchema, totpCodeSchema, type OtpRequest, typ
 import { AllowPending2fa, Public, RateLimit } from '../common/decorators';
 import { ZodPipe } from '../common/zod';
 import { ctx, requireUserId } from '../common/request-context';
+import { smsAvailable } from '../config/env';
 import { AuthService } from './auth.service';
 import { SessionService } from './session.service';
 
@@ -14,6 +15,13 @@ export class AuthController {
     private readonly auth: AuthService,
     private readonly sessions: SessionService,
   ) {}
+
+  /** Which sign-in methods work on this deployment (phone needs an SMS provider). */
+  @Public()
+  @Get('methods')
+  methods() {
+    return { email: true, phone: smsAvailable() };
+  }
 
   @Public()
   @Post('otp/request')

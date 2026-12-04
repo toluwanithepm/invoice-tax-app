@@ -50,9 +50,13 @@ export function env(): Env {
   }
   const e = parsed.data;
   if (e.NODE_ENV === 'production' && e.OTP_DEV_ECHO) throw new Error('OTP_DEV_ECHO must be off in production');
-  if (e.NODE_ENV === 'production' && (e.EMAIL_PROVIDER === 'console' || e.SMS_PROVIDER === 'console')) {
-    throw new Error('Console notification providers are not allowed in production');
+  // Email delivers sign-in codes, so production needs a real provider. SMS is optional: without one,
+  // phone sign-in is switched off (see smsAvailable) rather than printing codes to a log.
+  if (e.NODE_ENV === 'production' && e.EMAIL_PROVIDER === 'console') {
+    throw new Error('EMAIL_PROVIDER=console is not allowed in production; set EMAIL_PROVIDER=resend');
   }
+  if (e.EMAIL_PROVIDER === 'resend' && !e.RESEND_API_KEY) throw new Error('RESEND_API_KEY is required when EMAIL_PROVIDER=resend');
+  if (e.SMS_PROVIDER === 'termii' && !e.TERMII_API_KEY) throw new Error('TERMII_API_KEY is required when SMS_PROVIDER=termii');
   if (e.PAYMENT_PROVIDER === 'paystack' && !e.PAYSTACK_SECRET_KEY) throw new Error('PAYSTACK_SECRET_KEY is required when PAYMENT_PROVIDER=paystack');
   if (e.NODE_ENV === 'production' && e.PAYMENT_PROVIDER === 'mock') {
     // Fail closed: production without a gateway can show plans but cannot take (or fake) payments.
@@ -71,3 +75,6 @@ export const webOrigins = () =>
     .WEB_ORIGIN.split(',')
     .map((s) => s.trim())
     .filter(Boolean);
+
+/** Phone sign-in needs a real SMS provider in production; locally the console sink shows the code. */
+export const smsAvailable = () => env().SMS_PROVIDER !== 'console' || env().NODE_ENV !== 'production';

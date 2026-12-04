@@ -9,7 +9,7 @@ import { AuditService } from '../platform/audit.service';
 import { badRequest, notFound } from '../common/errors';
 import { decrypt, encrypt, hmac, randomDigits, randomToken, safeEqual, sha256, uuidv7 } from '../common/crypto';
 import { ctx, setCtx } from '../common/request-context';
-import { env } from '../config/env';
+import { env, smsAvailable } from '../config/env';
 import { SessionService } from './session.service';
 import { generateTotpSecret, totpUri, verifyTotp } from './totp';
 
@@ -36,6 +36,9 @@ export class AuthService {
 
   /** E1-1: send a one-time code. The response is identical for new and existing accounts (no enumeration). */
   async requestOtp(input: OtpRequest) {
+    if (input.channel === 'sms' && !smsAvailable()) {
+      throw badRequest('Sign-in by phone is not available yet. Use your email address.', [{ field: 'identifier', message: 'Use your email address for now.' }], 'SMS_UNAVAILABLE');
+    }
     const identifier = this.normalise(input.channel, input.identifier);
     await this.limiter.enforce(`otp:id:${sha256(identifier)}`, 5, 15 * 60);
     await this.limiter.enforce(`otp:ip:${ctx().ip ?? 'unknown'}`, 30, 15 * 60);
