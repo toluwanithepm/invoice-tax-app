@@ -4,6 +4,7 @@ import './pdf-fonts';
 import * as QRCode from 'qrcode';
 import { DOC_TYPE_LABELS, VAT_LABELS, type DocType, type VatTreatment } from '@einv/shared';
 import { decrypt } from '../common/crypto';
+import { env } from '../config/env';
 import { invoiceDto } from '../invoices/invoice.mapper';
 
 type InvoiceView = ReturnType<typeof invoiceDto>;
@@ -41,7 +42,7 @@ export class PdfService {
   }
 
   async render(inv: InvoiceView, seller: SellerView, logo: { data: Buffer } | null): Promise<Buffer> {
-    const doc = new PDFDocument({ size: 'A4', margin: 48, info: { Title: `${DOC_TYPE_LABELS[inv.docType as DocType]} ${inv.number ?? 'draft'}` } });
+    const doc = new PDFDocument({ size: 'A4', margin: 48, bufferPages: true, info: { Title: `${DOC_TYPE_LABELS[inv.docType as DocType]} ${inv.number ?? 'draft'}` } });
     const chunks: Buffer[] = [];
     doc.on('data', (c: Buffer) => chunks.push(c));
     const done = new Promise<Buffer>((resolve) => doc.on('end', () => resolve(Buffer.concat(chunks))));
@@ -164,7 +165,25 @@ export class PdfService {
       doc.restore();
     }
 
+    this.footer(doc);
     doc.end();
     return done;
+  }
+
+  /** "Powered by E-Invoice" (linked) at the foot of every page, with page numbers when there is more than one. */
+  private footer(doc: PDFKit.PDFDocument) {
+    const { start, count } = doc.bufferedPageRange();
+    for (let i = start; i < start + count; i++) {
+      doc.switchToPage(i);
+      const bottom = doc.page.margins.bottom;
+      doc.page.margins.bottom = 0; // writing inside the bottom margin would otherwise start a new page
+      const y = doc.page.height - 32;
+      const width = doc.page.width - 96;
+      doc.font('Helvetica').fontSize(8).fillColor('#9ca3af').opacity(1);
+      doc.text('Powered by ', 48, y, { width, align: 'center', continued: true, lineBreak: false });
+      doc.fillColor('#6b7280').text('E-Invoice', { link: env().PUBLIC_APP_URL, underline: false, continued: count > 1, lineBreak: false });
+      if (count > 1) doc.fillColor('#9ca3af').text(`  ·  Page ${i - start + 1} of ${count}`, { lineBreak: false });
+      doc.page.margins.bottom = bottom;
+    }
   }
 }

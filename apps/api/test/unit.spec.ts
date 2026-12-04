@@ -181,7 +181,7 @@ describe('sign-in code email', () => {
   it('shows the code split for reading and greets by first name, escaped', () => {
     const html = otpEmailHtml({ code: '123456', expiresInMinutes: 5, name: '<b>Ada</b> Obi' });
     expect(html).toContain('123&nbsp;456');
-    expect(html).toContain('Hello &lt;b&gt;Ada&lt;/b&gt;');
+    expect(html).toContain('Hi &lt;b&gt;Ada&lt;/b&gt;');
     expect(html).not.toContain('<b>Ada');
     expect(html).toContain('5 minutes');
   });
