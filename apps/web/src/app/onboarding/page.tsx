@@ -20,6 +20,8 @@ function Onboarding() {
   const router = useRouter();
   const [wsId, setWsId] = useState<string | null>(params.get('ws'));
   const [step, setStep] = useState(0);
+  // Confirms the session is still valid on arrival; an expired one is sent to sign-in by the API client.
+  const me = useQuery({ queryKey: ['me'], queryFn: () => api.get('/v1/me'), retry: false });
   const ws = useQuery({
     queryKey: ['ws', wsId],
     queryFn: () => api.get<Workspace>(`/v1/workspaces/${wsId}`),
@@ -52,7 +54,9 @@ function Onboarding() {
       </p>
 
       <div className="mt-8">
-        {wsId && ws.isLoading ? (
+        {me.isError ? (
+          <Alert tone="error" title="We couldn't load your account">{errorMessage(me.error)}</Alert>
+        ) : !me.isSuccess || (wsId && ws.isLoading) ? (
           <Spinner />
         ) : step === 0 ? (
           <BusinessStep
