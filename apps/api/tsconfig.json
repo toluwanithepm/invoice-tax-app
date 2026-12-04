@@ -1,9 +1,18 @@
 {
-  "extends": "../../packages/config/tsconfig.base.json",
   "compilerOptions": {
-    "outDir": "dist",
-    // DOM supplies the fetch/Response types identically locally and in Vercel's compiler.
+    "target": "ES2022",
     "lib": ["ES2022", "DOM"],
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "sourceMap": true,
+    "noUncheckedIndexedAccess": false,
+    "noImplicitOverride": true,
+    "outDir": "dist",
     "rootDir": ".",
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
